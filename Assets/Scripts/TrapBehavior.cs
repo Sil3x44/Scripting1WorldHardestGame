@@ -8,8 +8,8 @@ public class TrapBehavior : MonoBehaviour
     
     [SerializeField] private float[] timeLoop;
     
-    private Vector3 currentDirection;
-    private float currentTime;
+    //private Vector3 currentDirection;
+    //private float currentTime;
     private float timer;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

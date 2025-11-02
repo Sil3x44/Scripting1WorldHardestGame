@@ -11,6 +11,7 @@ public class PlayerBehavior : MonoBehaviour
     [SerializeField] private float trasitionTime;
     [SerializeField] private TMP_Text textScore;
     
+    private Rigidbody2D rb;
     
     private float hInput;
     private float vInput;
@@ -21,6 +22,7 @@ public class PlayerBehavior : MonoBehaviour
     [SerializeField] private float movementSpeed;
 
     private int coinCount;
+    [SerializeField] private int coinsInLevel;
     
     
     [SerializeField] private Transform teleportTo;
@@ -32,6 +34,7 @@ public class PlayerBehavior : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        rb = GetComponent<Rigidbody2D>();
         initialPosition = transform.position;
         sceneIndex = SceneManager.GetActiveScene().buildIndex;
     }
@@ -39,17 +42,21 @@ public class PlayerBehavior : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        PlayerMovement();
+        hInput = Input.GetAxisRaw("Horizontal");
+        vInput = Input.GetAxisRaw("Vertical");
         TeleportCooldown();
+    }
+
+    void FixedUpdate()
+    {
+        PlayerMovement();
     }
     
     void PlayerMovement()
     {
-        hInput = Input.GetAxisRaw("Horizontal");
-        vInput = Input.GetAxisRaw("Vertical");
         
         movementDirection = new Vector3(hInput, vInput, 0 ).normalized;
-        transform.Translate(movementDirection * (movementSpeed * Time.deltaTime), Space.World);
+        rb.linearVelocity = movementDirection * (movementSpeed * Time.deltaTime);
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -64,7 +71,10 @@ public class PlayerBehavior : MonoBehaviour
         }
         else if (other.gameObject.CompareTag("Green Zone"))
         {
-            StartCoroutine(LoadLevel(sceneIndex + 1));
+            if (coinCount == coinsInLevel)
+            {
+                StartCoroutine(LoadLevel(sceneIndex)); 
+            }
         }
         else if (other.gameObject.CompareTag("TeleportTo"))
         {
@@ -100,17 +110,16 @@ public class PlayerBehavior : MonoBehaviour
 
      IEnumerator LoadLevel(int sceneIndex)
     {
-        sceneTransition.SetTrigger("Start");
+        sceneTransition.SetTrigger("End");
         yield return new WaitForSeconds(trasitionTime);
-        SceneManager.LoadScene(sceneIndex);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        sceneTransition.SetTrigger("Start");
+        
     }
-
-    
-
     private void CollectCoins(Collider2D other)
     {
         coinCount++;
-        textScore.SetText("Score: " + coinCount);
+        textScore.SetText(coinCount.ToString());
         Destroy(other.gameObject);
     }
 }

@@ -4,11 +4,20 @@ public class SpiralBehavior : MonoBehaviour
 {
     [SerializeField] float initialRotationSpeed;
     private float currentRotationSpeed;
-    [SerializeField] Vector3 rotationDirection;
-    [SerializeField] private float rotationDirectionModifier;
+    //[SerializeField] Vector3 rotationDirection;
+    //[SerializeField] private float rotationDirectionModifier;
     
-    [SerializeField] private float moveTime;
-    [SerializeField] private float stopTime;
+    
+    [SerializeField] private int arrayIndex;
+    [SerializeField] private Vector3[] rotationDirectionArray;
+    [SerializeField] private float[] timeLoop;
+    
+    
+    
+    
+    
+    //[SerializeField] private float moveTime;
+    //[SerializeField] private float stopTime;
     
     private float timer;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -25,20 +34,35 @@ public class SpiralBehavior : MonoBehaviour
 
     void SpiralRotation()
     {
-        timer += Time.deltaTime;
-        Debug.Log(timer);
-        transform.Rotate(rotationDirection * (currentRotationSpeed * Time.deltaTime), Space.World);
-        if (timer >= moveTime)
+        if (rotationDirectionArray.Length <= 1)
         {
-            currentRotationSpeed = 0;
+            transform.Rotate(rotationDirectionArray[arrayIndex] * (currentRotationSpeed* Time.deltaTime), Space.World);
         }
-        
-        if (timer >= stopTime)
+        else
         {
-            Debug.Log("Me muevo");
-            timer = 0;
-            currentRotationSpeed = initialRotationSpeed;
-            rotationDirectionModifier *= rotationDirectionModifier;
+            timer += Time.deltaTime;
+            Debug.Log(timer);
+            transform.Rotate(rotationDirectionArray[arrayIndex] * (currentRotationSpeed* Time.deltaTime), Space.World);
+            if (timer >= timeLoop[arrayIndex])
+            {
+                if (arrayIndex % 2 == 0)
+                {
+                    arrayIndex++;
+                    currentRotationSpeed = 0;
+                    timer = 0;
+                }
+                else
+                {
+                    arrayIndex++;
+                    currentRotationSpeed = initialRotationSpeed;
+                    timer = 0;
+                }
+            }
+        
+            if (arrayIndex >= rotationDirectionArray.Length)
+            {
+                arrayIndex = 0;
+            }
         }
     }
 }
